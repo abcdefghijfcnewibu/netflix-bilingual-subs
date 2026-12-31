@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Netflix 双语字幕</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark"><span>EN</span><span>中</span></div>
+      <div>
+        <h1>Netflix 双语字幕</h1>
+        <p>上英下中 · 实时叠加</p>
+      </div>
+    </div>
+    <label class="switch" title="启用 / 暂停双语字幕">
+      <input type="checkbox" id="enabled" checked>
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-title">翻译服务</div>
+      <label class="field">
+        <span>服务类型</span>
+        <select id="provider">
+          <option value="chrome">Chrome 内置翻译（免费，无需 Key）</option>
+          <option value="openai">OpenAI 兼容 API（推荐 DeepSeek）</option>
+          <option value="mymemory">MyMemory 免费在线接口（无需 Key）</option>
+          <option value="libretranslate">LibreTranslate / 自定义接口</option>
+          <option value="demo">演示模式（不联网，仅看排版）</option>
+        </select>
+      </label>
+
+      <div id="openai-fields" class="provider-fields">
+        <div class="preset-row" id="presets">
+          <button type="button" class="chip" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="chip" data-preset="openai">OpenAI</button>
+          <button type="button" class="chip" data-preset="qwen">通义千问</button>
+          <button type="button" class="chip" data-preset="moonshot">Moonshot</button>
+          <button type="button" class="chip" data-preset="ollama">本地 Ollama</button>
+        </div>
+        <label class="field">
+          <span>API Base URL</span>
+          <input type="text" id="apiBaseUrl" placeholder="https://api.deepseek.com/v1" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <div class="input-with-btn">
+            <input type="password" id="apiKey" placeholder="sk-..." spellcheck="false" autocomplete="off">
+            <button type="button" class="mini-btn" id="toggleKey" title="显示 / 隐藏">显示</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>模型名称</span>
+          <input type="text" id="model" placeholder="deepseek-chat" spellcheck="false">
+        </label>
+      </div>
+
+      <div id="libre-fields" class="provider-fields">
+        <label class="field">
+          <span>接口地址</span>
+          <input type="text" id="libreUrl" placeholder="http://localhost:5000/translate" spellcheck="false">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>目标语言</span>
+        <select id="targetLang">
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+      </label>
+
+      <div class="test-row">
+        <button type="button" class="primary-btn" id="testBtn">测试翻译</button>
+        <span class="test-status" id="testStatus">未测试</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">显示与排版</div>
+      <label class="range-field">
+        <span>中文字号 <b id="fontSizeVal">28px</b></span>
+        <input type="range" id="fontSize" min="16" max="48" step="1">
+      </label>
+      <label class="range-field">
+        <span>英文上移距离 <b id="liftVal">56px</b></span>
+        <input type="range" id="lift" min="24" max="140" step="2">
+      </label>
+      <label class="range-field">
+        <span>上下字幕间距 <b id="gapVal">8px</b></span>
+        <input type="range" id="gap" min="0" max="32" step="1">
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="showEnglish" checked>
+        <span>显示上方英文原字幕</span>
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="filterSoundTags">
+        <span>过滤 [音效] / ♪ 音乐标注</span>
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="cacheEnabled" checked>
+        <span>缓存译文（重复台词秒出，省 API 费用）</span>
+      </label>
+    </section>
+
+    <details class="help" id="diagBox">
+      <summary>页面诊断（字幕没出来时点这里）</summary>
+      <div class="diag-row">
+        <button type="button" class="ghost-btn" id="diagBtn">检查当前标签页</button>
+        <span class="diag-status" id="diagStatus">未检查</span>
+      </div>
+      <pre class="diag-output" id="diagOutput">点击按钮查看字幕抓取与翻译状态</pre>
+    </details>
+
+    <details class="help">
+      <summary>使用说明</summary>
+      <ol>
+        <li>打开 Chrome 的 <code>chrome://extensions</code>，开启「开发者模式」，点「加载已解压的扩展程序」选择本项目目录。</li>
+        <li>在 Netflix 播放页开启 <b>English</b> 字幕并开始播放。</li>
+        <li>点击扩展图标，选择翻译服务：
+          <ul>
+            <li>无 Key 免费：Chrome 内置翻译（需 Chrome 138+ 桌面版，首次点「测试翻译」下载语言包）；或 MyMemory 在线接口（需能访问该服务）。</li>
+            <li>国内推荐：DeepSeek，填 API Key 即可，价格极低、速度稳定。</li>
+            <li>零成本本地：Docker 启动 LibreTranslate 后填 <code>http://localhost:5000/translate</code>。</li>
+          </ul>
+        </li>
+        <li>调整「英文上移距离」让英文与中文不重叠；全屏模式下同样生效。</li>
+        <li>若 Netflix 改版导致抓不到字幕，只需更新 <code>content.js</code> 顶部的 <code>ROOT_SELECTORS</code>。</li>
+      </ol>
+      <button type="button" class="ghost-btn" id="clearCacheBtn">清空翻译缓存</button>
+    </details>
+  </main>
+
+  <div class="footer" id="saveStatus">设置自动保存</div>
+  <script src="popup.js"></script>
+</body>
+</html>

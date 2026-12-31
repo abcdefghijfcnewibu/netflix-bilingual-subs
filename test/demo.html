@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>双语字幕本地演示（模拟 Netflix 播放器）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 40%, #23304a 0%, #0b0e17 60%, #000 100%);
+    }
+    .stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+    }
+    .controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid #333;
+      padding: 10px 12px;
+      border-radius: 10px;
+      max-width: 90vw;
+    }
+    .controls button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #555;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .controls button:hover { background: #e50914; border-color: #e50914; }
+    .controls span { font-size: 12px; color: #aaa; }
+    /* 模拟 Netflix 字幕 DOM */
+    .player-timedtext {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 11%;
+      text-align: center;
+      pointer-events: none;
+    }
+    .player-timedtext-text-container {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #fff;
+      text-shadow: 0 2px 4px #000, 0 0 10px rgba(0,0,0,.9);
+      padding: 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="controls">
+      <span>本地演示（模拟 Netflix 字幕 DOM）</span>
+      <button type="button" id="nextBtn">下一句字幕 →</button>
+      <button type="button" id="clearBtn">清空字幕</button>
+      <button type="button" id="fsBtn">切换全屏</button>
+      <button type="button" id="soundBtn">带音效标注</button>
+    </div>
+    <div class="player-timedtext" id="subRoot">
+      <div class="player-timedtext-text-container"><span>Hello, nice to meet you.</span></div>
+    </div>
+  </div>
+  <script>
+    const cues = [
+      'Hello, nice to meet you.',
+      'I love this movie.\nWe need to talk.',
+      "Don't look back.",
+      '[door slams] ♪ soft music ♪\nWhat are you doing here?',
+      "Let's go."
+    ];
+    let idx = 0;
+    const root = document.getElementById('subRoot');
+    function renderCue(text) {
+      root.innerHTML = '';
+      if (!text) return;
+      const div = document.createElement('div');
+      div.className = 'player-timedtext-text-container';
+      const span = document.createElement('span');
+      span.textContent = text;
+      div.appendChild(span);
+      root.appendChild(div);
+    }
+    document.getElementById('nextBtn').onclick = () => {
+      idx = (idx + 1) % cues.length;
+      renderCue(cues[idx]);
+    };
+    document.getElementById('clearBtn').onclick = () => renderCue('');
+    document.getElementById('soundBtn').onclick = () => renderCue('[door slams] ♪ soft music ♪\nWhat are you doing here?');
+    document.getElementById('fsBtn').onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.getElementById('stage').requestFullscreen();
+    };
+  </script>
+</body>
+</html>
